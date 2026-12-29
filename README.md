@@ -66,3 +66,17 @@ Artifacts are uploaded to GitHub from the build job and then downloaded in the d
 # What are the two key characteristics of a protected branch?
 
 A protected branch requires tests to pass successfully before merging, and it prevents users from directly pushing code to it. Both characteristics must be enforced together to be effective.
+
+# What is the purpose of adding an 'engines' section to a package.json file in a Node.js project?
+
+The 'engines' section locks down the Node.js version to specific versions, preventing installation if the engine version is not correct. This ensures consistency across developers and prevents build problems that occur when different team members use different Node.js versions during npm install.
+Also add engine-strict=true in .npmrc
+
+# What problem can occur when different developers run npm install on different Node.js versions without version constraints?
+
+When one developer runs npm install on Node 18 or 20 and another runs it on Node 24, new packages may be added unexpectedly, causing inconsistencies in the dependency tree and potential build issues across the team. (too broad)
+The problem is that some packages may not get installed if require specific node version, with engine section, we can detect it right away.
+
+# What does the caret (^) symbol mean in a package.json dependency version like "^4.0.0"?
+
+The caret allows npm to install newer versions of the package as long as they are within the same major version range. For example, ^4.0.0 could install 4.1.0 or 4.2.5, but not 5.0.0.
