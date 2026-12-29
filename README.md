@@ -80,3 +80,27 @@ The problem is that some packages may not get installed if require specific node
 # What does the caret (^) symbol mean in a package.json dependency version like "^4.0.0"?
 
 The caret allows npm to install newer versions of the package as long as they are within the same major version range. For example, ^4.0.0 could install 4.1.0 or 4.2.5, but not 5.0.0.
+
+# What does the caret (^) symbol mean in a package.json version specification like ^22.0.0?
+
+The caret (^) allows updates that do not change the left-most non-zero version number. For ^22.0.0, that means any 22.x.x version is allowed, but not 23.0.0 or higher.
+
+# What are the three most common high-level values in a GitHub Actions workflow file?
+
+The three most common high-level values are: name (names the workflow), on (specifies when the workflow triggers), and jobs (contains the logic for CI/CD).
+
+# What happens when multiple jobs are defined in a GitHub Actions workflow without using the 'needs' keyword?
+
+They will run in parallel at the exact same time, since neither job has any dependencies on the other.
+
+# What is the purpose of the 'needs' keyword in a GitHub Actions job, and what condition must be met for dependent jobs to run?
+
+The 'needs' keyword creates dependencies between jobs. A dependent job will only run if the job it needs completes successfully. If the needed job fails, the dependent job will not execute.
+
+# How are GitHub Actions secrets accessed within a workflow file?
+
+Secrets are accessed using expression syntax like secrets.AWS_KEY or secrets.AWS_SECRET_ACCESS_KEY. They are available as top-level variables and don't need to be explicitly assigned or retrieved.
+
+# What is the purpose of GitHub Actions artifacts, and what advantage do they provide in CI/CD pipelines?
+
+Artifacts preserve build outputs that can be shared between jobs or downloaded later. They ensure the same logical unit is used consistently across the pipeline, providing guarantees that the exact same build that was tested is what gets deployed, regardless of different environments.
