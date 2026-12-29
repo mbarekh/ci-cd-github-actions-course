@@ -1,4 +1,4 @@
-name: build and deploy
+name: Build and Deploy to AWS S3
 
 on:
   push:
