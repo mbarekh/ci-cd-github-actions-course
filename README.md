@@ -153,3 +153,86 @@ GitHub supports organizational-level secrets and repository-level secrets. Organ
 # Why is it recommended to always download the CSV file when creating AWS access keys?
 
 It's recommended to always download the CSV file because AWS only shows the secret access key once during creation. If you forget or lose the credentials, having them saved in the CSV file in your downloads directory can save you from having to regenerate new keys. This is a safety practice regardless of how confident you are in remembering the credentials.
+
+# What are the two AWS configurations required to make an S3 bucket publicly accessible for hosting a website?
+
+First, you must disable "Block all public access" for the bucket. Second, you must add a bucket policy that explicitly allows public GetObject operations on the bucket's contents. Disabling public access blocking alone is not sufficient.
+
+# What is a key characteristic of well-designed deployment jobs in CI/CD pipelines?
+
+Deployment jobs should be fast and short. Long-running deployment jobs become unreliable, lose trust from developers, and become more of a burden than a feature.
+
+# What are the main disadvantages of a basic CI/CD pipeline that pushes directly to production on every commit?
+
+The main cons include: using long-lived AWS credentials stored as secrets, no code review process, no caching (requiring full reinstalls every time), and no concurrency control to handle simultaneous pushes to the main branch.
+
+# In a GitHub Actions workflow with separate build and deploy jobs, how does the deploy job access the build artifacts?
+
+The deploy job downloads the artifacts that were created and uploaded by the build job. This allows the deployment to be quick since it only needs to retrieve and deploy pre-built assets rather than rebuilding them.
+
+# Why is it important to implement npm caching early in a CI/CD pipeline, even when the initial install time is fast?
+
+As more developers contribute to the project, more packages will be added over time, which will directly impact pipeline performance. Implementing caching early prevents future scenarios where npm installs could take several minutes and waste significant resources and money. If installs take five minutes even with caching, you know there's a deeper problem to address.
+
+# What is the key difference between CI (Continuous Integration) and CD (Continuous Deployment) workflows in terms of when they trigger?
+
+CI workflows trigger on pull requests to validate and integrate code changes before merging, while CD workflows trigger on push to main to build and deploy what's already on the main branch.
+
+# In GitHub Actions, how can workflow logic be shared between multiple workflow files?
+
+By creating a reusable workflow or job definition in a separate YAML file that can be imported and used in multiple other workflow files using the 'uses' keyword. This allows the same job definition to be reused across both CI and CD workflows.
+
+# What are the four phase requirements for implementing the 'stable' phase of a CI/CD pipeline?
+
+1. Have a green pipeline on main branch
+2. Create a new branch for pull request demo
+3. Use action step debug for debugging in GitHub Actions
+4. Implement branch protection settings to block direct pushes to main.
+
+# What are the two main caching approaches available in GitHub Actions for Node.js projects?
+
+1. Using the built-in caching feature with 'setup-node' and setting 'cache: npm', which is specific to Node.js and handles npm dependencies automatically
+2. Using 'actions/cache' for dependencies and directories that aren't handled by setup-node - essentially anything the Node ecosystem doesn't already know about or provide caching for.
+
+# What does setting 'ACTIONS_STEP_DEBUG=true' do in GitHub Actions?
+
+It enables detailed debugging output equivalent to 'set -x' in shell scripts. This shows every command that runs within a script, making it easier to debug workflows. However, it should be used cautiously if commands contain secrets, as those would be visible in the output.
+
+# What security considerations should be taken into account when selecting actions from the GitHub Actions marketplace?
+
+Treat actions like third-party dependencies and verify:
+
+1. Avoid newly created actions from unknown developers to prevent supply chain attacks
+2. Prefer first-party or well-known company actions
+3. Check for recent updates (actions not updated in 3 years may be risky)
+4. Consider star count as an indicator of community adoption
+5. Review the security advisories tab to ensure the maintainers care about security.
+
+# What is the key difference between composite actions and reusable workflows in GitHub Actions?
+
+Composite actions work at the step level - they wrap a sequence of steps inside a single job.
+Reusable workflows work at the job level - they wrap entire jobs into a single file that can be imported and used across multiple repositories.
+
+# What is a critical limitation of local composite actions that must be addressed in the calling workflow?
+
+Local composite actions cannot bootstrap their own checkout. The source code must be checked out in the calling job before the composite action can run, otherwise the workflow will fail because it cannot find the action file.
+
+### GitHub Actions npm Caching — TL;DR
+
+- **What it does:** Reuses downloaded npm packages across workflow runs so CI doesn't re-download everything every time.
+- **Short way (`actions/setup-node`):** Set `cache: npm` to handle paths and lockfile hashing automatically.
+- **Long way (`actions/cache`):** Manually specify `path: ~/.npm`, an exact `key` (including `hashFiles('**/package-lock.json')`), and optional `restore-keys`.
+- **How `restore-keys` works:** It's a **prefix match** (not regex), not a guaranteed "previous hash." If the exact `key` misses, GitHub restores the **most recent** cache starting with that prefix as a head start, then saves a new cache under the exact `key` at the end of the job. without restore-keys, a changed package-lock.json means no cache is restored at all for that run, so the install starts from scratch ("from zero").
+- **Trade-off:** Faster installs on lockfile edits and PRs, at the cost of occasional stale/mismatched restores if prefixes are too broad.
+
+# What is the purpose of the cache parameter when setting up Node in a GitHub Actions workflow?
+
+The cache parameter (e.g., cache: npm) enables automatic caching of npm dependencies, making subsequent workflow runs faster by reusing previously downloaded packages instead of re-downloading them each time.
+
+# When using the actions/cache action directly, what is the purpose of the hash in the cache key?
+
+The hash comes from reading the package-lock.json file and turning it into a hash. This ensures that as long as the package-lock doesn't change, the cache will be reused. If the package-lock changes (meaning new packages were installed), there will be a cache miss and the cache will need to be regenerated.
+
+# What advantages does using the setup-node action with cache enabled have over manually using the actions/cache action?
+
+The setup-node action automatically knows how to find your package-lock.json, knows how to look for dependencies, knows how to set it up on the right OS, and handles all the configuration details automatically, making it much simpler than manually configuring the cache action.
