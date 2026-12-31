@@ -1,7 +1,5 @@
 name: Build and Deploy
 
-description: Build the SPA and deploy it to AWS S3.
-
 on:
   push:
     branches: [main]

@@ -1,14 +1,13 @@
 name: Build 
 
-description: Build the SPA.
-
 on:
   pull_request:
-    branches: 'feature/*'
+    branches: [main]
 
 jobs:
   config:
     runs-on: ubuntu-latest
+    if: startsWith(github.head_ref, 'feature/')
     outputs:
       node-version: ${{ steps.set-config.outputs.node-version }}
       artifact-name: ${{ steps.set-config.outputs.artifact-name }}
@@ -24,7 +23,6 @@ jobs:
     
   build:
     needs: config
-    
     uses: ./.github/workflows/_build.yml
     with:
       node-version: ${{ needs.config.outputs.node-version }}
