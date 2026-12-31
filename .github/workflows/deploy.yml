@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Build and Upload SPA
-        uses: ./.github/actions/build-spa
+        uses: ./.github/actions/build-upload-spa
         with:
           node-version: 24
           artifact-name: ${{ env.ARTIFACT_NAME }}
