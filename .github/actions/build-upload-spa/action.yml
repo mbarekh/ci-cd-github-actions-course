@@ -22,7 +22,7 @@ runs:
         ARTIFACT_NAME: ${{ inputs.artifact-name }}
         ARTIFACT_PATH: ${{ inputs.artifact-path }}
       shell: bash
-      run: bash "$GITHUB_ACTION_PATH/validate-inputs.sh"
+      run: bash .github/scripts/validate-inputs.sh
       
     - name: Setup Node
       uses: actions/setup-node@v7
