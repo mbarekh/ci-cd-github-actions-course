@@ -1,0 +1,33 @@
+name: Build 
+
+description: Build the SPA.
+
+on:
+  pull_request:
+    branches: 'feature/*'
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      node-version: ${{ steps.set-config.outputs.node-version }}
+      artifact-name: ${{ steps.set-config.outputs.artifact-name }}
+      artifact-path: ${{ steps.set-config.outputs.artifact-path }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Define configuration
+        id: set-config
+        shell: bash
+        run: bash .github/scripts/set-config.sh
+    
+  build:
+    needs: config
+    
+    uses: ./.github/workflows/_build.yml
+    with:
+      node-version: ${{ needs.config.outputs.node-version }}
+      artifact-name: ${{ needs.config.outputs.artifact-name }}
+      artifact-path: ${{ needs.config.outputs.artifact-path }}
+
