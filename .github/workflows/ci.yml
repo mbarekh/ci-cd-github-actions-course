@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: bash .github/scripts/set-config.sh
     
-  build:
+  ci:
     needs: config
     uses: ./.github/workflows/_build.yml
     with:
