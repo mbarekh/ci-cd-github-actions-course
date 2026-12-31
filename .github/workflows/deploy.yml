@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  ARTIFACT_NAME: spa-build
+  ARTIFACT_PATH: dist/
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,25 +17,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - name: Build and Upload SPA
+        uses: ./.github/actions/build-spa
         with:
           node-version: 24
-          cache: npm
-
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build project
-        run: npm run build
-  
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
+          artifact-name: ${{ env.ARTIFACT_NAME }}
+          artifact-path: ${{ env.ARTIFACT_PATH }}
 
   deploy:
     runs-on: ubuntu-latest
@@ -42,8 +33,8 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist/
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.ARTIFACT_PATH }}
     
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6

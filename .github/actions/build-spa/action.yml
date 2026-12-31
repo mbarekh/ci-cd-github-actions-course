@@ -1,0 +1,36 @@
+name: Build and Upload SPA
+description: Install dependencies with npm cache, build the spa, and upload the dist artifact.
+
+inputs:
+  node-version:
+    description: Node.js version (e.g. `24`) to use for the build.
+    required: true
+  artifact-name:
+    description: Name to give the uploaded build artifact.
+    required: true
+  artifact-path:
+    description: Path to the build artifact to upload.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: 'npm'
+
+    - name: Install
+      run: npm ci
+      shell: bash
+
+    - name: Build
+      run: npm run build
+      shell: bash
+
+    - name: Upload dist
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.artifact-path }}
