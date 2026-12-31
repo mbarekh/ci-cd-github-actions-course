@@ -1,0 +1,34 @@
+name: Checkout, Build and Upload
+
+description: Checkout the repository, build the SPA, and upload the dist artifact. This workflow is reusable.
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version (e.g. `24`) to use for the build.
+        required: true
+        type: string
+      artifact-name:
+        description: Name to give the uploaded build artifact.
+        required: true
+        type: string
+      artifact-path:
+        description: Path to the build artifact to upload.
+        required: true
+        type: string
+
+jobs:
+  build-upload-spa:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build and Upload SPA
+        uses: ./.github/actions/build-upload-spa
+        with:
+          node-version: ${{ inputs.node-version }}
+          artifact-name: ${{ inputs.artifact-name }}
+          artifact-path: ${{ inputs.artifact-path }}

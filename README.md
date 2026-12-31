@@ -236,3 +236,43 @@ The hash comes from reading the package-lock.json file and turning it into a has
 # What advantages does using the setup-node action with cache enabled have over manually using the actions/cache action?
 
 The setup-node action automatically knows how to find your package-lock.json, knows how to look for dependencies, knows how to set it up on the right OS, and handles all the configuration details automatically, making it much simpler than manually configuring the cache action.
+
+# What is the required directory structure for creating a composite action in GitHub Actions?
+
+Composite actions must be organized in a specific structure: a .github/actions directory, then a subdirectory with the action's name (e.g., build-astro), and finally an action.yaml or action.yml file inside that subdirectory. This standardized format is how GitHub identifies something as an action rather than a workflow.
+
+# What are the main structural components of a GitHub Actions composite action file?
+
+A composite action file includes: a name, a description, inputs (parameters that can be passed to the action, which can be optional or required), and a runs section that defines the steps to execute. This differs from workflow files which have jobs and on triggers, whereas actions have inputs and runs (with steps inside runs).
+
+# What are the main structural components of a GitHub Actions composite action file?
+
+Data is passed to composite actions through inputs, which are defined in the action file. When calling the action in a workflow, you use the 'with' keyword followed by the input parameters and their values. Inputs can be marked as optional or required.
+
+# What is the syntax for using a locally-defined composite action in a GitHub Actions workflow?
+
+Use the 'uses' keyword followed by the path: './.github/actions/action-name'. For example: 'uses: ./.github/actions/build-astro'. This references a file path in the current project, as opposed to referencing a repository when using the format 'owner/repo@version'.
+
+# Why must a checkout step occur before running a locally-defined composite action?
+
+The checkout step must run first because the composite action exists in the source code of the repository. Without checking out the source code, the action file itself would not be available to execute. This is only necessary for local composite actions, not for actions referenced from external repositories.
+
+# What is the primary advantage of using reusable workflows in GitHub Actions?
+
+Reusable workflows allow workflows to be centralized in one repository and maintained in a single place, with changes rolling out instantaneously across an entire ecosystem of repositories. This prevents developers from modifying workflow definitions individually and ensures consistency across all repositories.
+
+# What problem do reusable workflows solve for companies with multiple repositories?
+
+Reusable workflows solve the problem of maintaining different pipelines across multiple repositories. They ensure that all repositories follow the exact same steps, standards, and practices by using the same workflow definitions, eliminating inconsistency and reducing maintenance overhead.
+
+# What is a key benefit of centralizing workflow definitions in terms of adding new capabilities?
+
+Centralizing workflow definitions makes it easy to rapidly add new pipelines and capabilities across all repositories simultaneously. For example, security scanning can be added once to the centralized workflow repository and will automatically apply to all repositories using those workflows.
+
+# How do reusable workflows compare to storing actions versus storing complete workflows?
+
+Both actions and workflows can be stored in repositories and referenced by other repositories. Actions are individual steps that can be reused within workflow jobs (like 'actions/download-artifact'). Reusable workflows allow you to reference entire workflow files from another repository, containing complete job definitions with all their steps. Reusable workflows provide a higher level of abstraction, enabling you to centralize entire workflows in one repository and have all other repositories reference them, ensuring consistent standards and practices across your entire ecosystem.
+
+# What problem do reusable workflows solve for organizations with many repositories?
+
+Reusable workflows solve the problem of maintaining consistent CI/CD pipelines across multiple repositories. Instead of having different workflows in each repository that need to be updated individually, all repositories can reference the same centralized workflow definitions, ensuring standardized practices and making updates instantaneous across all projects.

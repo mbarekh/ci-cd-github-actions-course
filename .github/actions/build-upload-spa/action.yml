@@ -1,4 +1,5 @@
 name: Build and Upload SPA
+
 description: Install dependencies with npm cache, build the spa, and upload the dist artifact.
 
 inputs:

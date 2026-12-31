@@ -1,4 +1,6 @@
-name: Build and Deploy to AWS S3
+name: Build and Deploy
+
+description: Build the SPA and deploy it to AWS S3.
 
 on:
   push:
@@ -6,23 +8,34 @@ on:
   workflow_dispatch:
 
 env:
+  NODE_VERSION: 24
   ARTIFACT_NAME: spa-build
   ARTIFACT_PATH: dist/
 
 jobs:
-  build:
+  config:
     runs-on: ubuntu-latest
-
+    outputs:
+      node-version: ${{ steps.set-config.outputs.node-version }}
+      artifact-name: ${{ steps.set-config.outputs.artifact-name }}
+      artifact-path: ${{ steps.set-config.outputs.artifact-path }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Build and Upload SPA
-        uses: ./.github/actions/build-upload-spa
-        with:
-          node-version: 24
-          artifact-name: ${{ env.ARTIFACT_NAME }}
-          artifact-path: ${{ env.ARTIFACT_PATH }}
+      - name: Define configuration
+        id: set-config
+        shell: bash
+        run: |
+          echo "node-version=${{ env.NODE_VERSION }}" >> $GITHUB_OUTPUT
+          echo "artifact-name=${{ env.ARTIFACT_NAME }}" >> $GITHUB_OUTPUT
+          echo "artifact-path=${{ env.ARTIFACT_PATH }}" >> $GITHUB_OUTPUT
+    
+  build:
+    needs: config
+    
+    uses: ./.github/workflows/_build.yml
+    with:
+      node-version: ${{ needs.config.outputs.node-version }}
+      artifact-name: ${{ needs.config.outputs.artifact-name }}
+      artifact-path: ${{ needs.config.outputs.artifact-path }}
 
   deploy:
     runs-on: ubuntu-latest
