@@ -20,7 +20,7 @@ jobs:
       - name: Build and Upload SPA
         uses: ./.github/actions/build-spa
         with:
-          node-version: 24
+          # node-version: 24
           artifact-name: ${{ env.ARTIFACT_NAME }}
           artifact-path: ${{ env.ARTIFACT_PATH }}
 
