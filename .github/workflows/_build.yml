@@ -1,7 +1,5 @@
 name: Checkout, Build and Upload
 
-description: Checkout the repository, build the SPA, and upload the dist artifact. This workflow is reusable.
-
 on:
   workflow_call:
     inputs:
