@@ -21,7 +21,7 @@ jobs:
         shell: bash
         run: bash .github/scripts/set-config.sh
     
-  build:
+  ci:
     needs: config
     
     uses: ./.github/workflows/_build.yml
@@ -33,7 +33,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    needs: [config, build]
+    needs: [config, ci]
     
     steps:
       - name: Download artifact

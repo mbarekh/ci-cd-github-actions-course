@@ -276,3 +276,23 @@ Both actions and workflows can be stored in repositories and referenced by other
 # What problem do reusable workflows solve for organizations with many repositories?
 
 Reusable workflows solve the problem of maintaining consistent CI/CD pipelines across multiple repositories. Instead of having different workflows in each repository that need to be updated individually, all repositories can reference the same centralized workflow definitions, ensuring standardized practices and making updates instantaneous across all projects.
+
+# What is the keyword structure used to make a workflow reusable in GitHub Actions?
+
+A reusable workflow uses 'on: workflow_call' with an 'inputs' section. This structure allows the workflow to be called from other workflows and accept customized input parameters before it runs.
+
+# Why is 'workflow_call' necessary for reusable workflows instead of using 'push' as a trigger?
+
+The 'workflow_call' trigger is necessary because reusable workflows need to accept inputs from the calling workflow. Unlike 'push' events, which are automatic and wouldn't have a source for input values, 'workflow_call' allows a workflow to be invoked by another workflow with customizable parameters
+
+# What is the advantage of using 'pull_request' as a trigger instead of 'push' for CI workflows?
+
+Using 'pull_request' as a trigger instead of 'push' saves resources and money because it prevents the pipeline from running on every push. This is especially beneficial when developers make multiple rapid commits, as it only runs the pipeline when a pull request is opened rather than provisioning resources for each individual push.
+
+# What is the main structural difference between GitHub Actions and GitHub Workflows in terms of their YAML configuration?
+
+Actions use 'runs' as their top-level configuration key, while workflows use 'on'. This is because actions are components that run within workflows, so they don't need to define triggers or job structures. Workflows define when they run ('on') and what jobs they execute.
+
+# What is the difference between using 'on: push' versus 'on: pull_request' for a GitHub workflow trigger?
+
+Using 'on: push' triggers the workflow every time code is pushed to a branch, which can result in multiple pipeline runs. Using 'on: pull_request' restricts the workflow to only run when a pull request is opened or updated, which is more focused and can save resources by preventing unnecessary pipeline runs.
