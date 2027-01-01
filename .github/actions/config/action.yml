@@ -1,0 +1,22 @@
+name: Configure Build Settings
+
+description: Set the configuration for the build and deployment process, including Node.js version, artifact name, and artifact path.
+
+outputs:
+  node-version:
+    description: Node.js version (e.g. `24`) to use for the build.
+    value: ${{ steps.set-config.outputs.node-version }}
+  artifact-name:
+    description: Name to give the uploaded build artifact.
+    value: ${{ steps.set-config.outputs.artifact-name }}
+  artifact-path:
+    description: Path to the build artifact to upload.
+    value: ${{ steps.set-config.outputs.artifact-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set configuration
+      id: set-config
+      shell: bash
+      run: bash .github/scripts/set-config.sh
