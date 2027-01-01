@@ -1,0 +1,31 @@
+name: Configure Build Settings
+
+on:
+  workflow_call:
+    outputs:
+      node-version:
+        description: Node.js version (e.g. `24`) to use for the build.
+        value: ${{ jobs.config.outputs.node-version }}
+      artifact-name:
+        description: Name to give the uploaded build artifact.
+        value: ${{ jobs.config.outputs.artifact-name }}
+      artifact-path:
+        description: Path to the build artifact to upload.
+        value: ${{ jobs.config.outputs.artifact-path }}
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+
+    outputs:
+      node-version: ${{ steps.set-config.outputs.node-version }}
+      artifact-name: ${{ steps.set-config.outputs.artifact-name }}
+      artifact-path: ${{ steps.set-config.outputs.artifact-path }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Config
+        id: set-config
+        uses: ./.github/actions/config
