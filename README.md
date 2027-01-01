@@ -296,3 +296,23 @@ Actions use 'runs' as their top-level configuration key, while workflows use 'on
 # What is the difference between using 'on: push' versus 'on: pull_request' for a GitHub workflow trigger?
 
 Using 'on: push' triggers the workflow every time code is pushed to a branch, which can result in multiple pipeline runs. Using 'on: pull_request' restricts the workflow to only run when a pull request is opened or updated, which is more focused and can save resources by preventing unnecessary pipeline runs.
+
+# Why is it important to configure branch protection rules even after GitHub Actions workflows are working and showing green status?
+
+Branch protection rules are necessary because GitHub will allow merging even if CI checks fail. Without branch protection, a green button is misleading - it only indicates that the UI looks good, but failed checks won't actually prevent merging. Branch protection enforces that required status checks must pass before code can be merged.
+
+# What are the two key requirements needed to prevent failed CI checks from being merged into the main branch?
+
+First, enable 'Require a pull request before merging' to prevent direct pushes to main. Second, enable 'Require status checks to pass before merging' and specify which job checks are required. Both settings work together - the first creates the PR requirement, and the second ensures CI must pass before merging.
+
+# How can you specify which GitHub Actions jobs are required to pass before a pull request can be merged?
+
+In the branch protection settings under 'Require status checks to pass before merging', you can type the names of specific jobs or workflows. GitHub will autocomplete and recognize previously run jobs. This allows you to mark certain jobs (like build, test, lint) as required while allowing others to be optional.
+
+# What pattern matching capability exists for branch protection rules, and how might it be used?
+
+Branch protection rules support pattern matching for branch names. Instead of just protecting 'main', you can use patterns like 'feature/', 'bug/', or 'release/\*' to apply different protection policies to different types of branches. This allows customized automation rules based on branch naming conventions.
+
+# What is the risk of pinning GitHub Actions to mutable major version tags?
+
+When actions are pinned to mutable major version tags (like v1 or v2), they automatically receive newer updates within that version. If the action's author releases an update that breaks functionality within that major version, your pipelines can break without any changes to your workflow files, even though you haven't changed anything.
