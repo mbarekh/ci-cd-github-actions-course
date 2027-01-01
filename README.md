@@ -316,3 +316,72 @@ Branch protection rules support pattern matching for branch names. Instead of ju
 # What is the risk of pinning GitHub Actions to mutable major version tags?
 
 When actions are pinned to mutable major version tags (like v1 or v2), they automatically receive newer updates within that version. If the action's author releases an update that breaks functionality within that major version, your pipelines can break without any changes to your workflow files, even though you haven't changed anything.
+
+# What are three common security findings that auditors typically identify in CI/CD pipelines?
+
+Long-lived keys, public buckets, and mutable tags. Long-lived keys pose security risks, public buckets should be secured behind authentication, and mutable tags can cause pipeline failures and introduce security vulnerabilities since versions can change at any time.
+
+# What is the primary advantage of using OIDC tokens instead of long-lived AWS keys?
+
+OIDC tokens are short-lived (lasting 60-90 seconds or whatever time is needed) and disappear with the pipeline, whereas long-lived keys exist until manually deleted. This reduces security risk by limiting the window of exposure.
+
+# What is the purpose of pinning GitHub Actions to commit SHAs?
+
+Pinning actions to commit SHAs prevents them from changing unexpectedly, which helps ensure pipeline stability and prevents security vulnerabilities from being introduced through action updates.
+
+# Why is concurrency control important in deployment pipelines?
+
+Concurrency control prevents issues when two deployments happen simultaneously. Without it, you cannot guarantee which deployment completes first - a later request may lag or hang, causing uncertainty about which version is actually deployed. Concurrency control pauses one deployment while the other finishes.
+
+# What security risk exists with publicly writable S3 buckets hosting static assets?
+
+If anyone can write to a bucket hosting static assets, malicious actors could upload and execute scripts on your domain. This makes it important to control who can write to and access the bucket.
+
+# What is the purpose of GitHub's wait timer feature for environments?
+
+The wait timer creates a grace period (typically 60 to 90 seconds) before a pipeline actually runs in production. This gives teams time to verify the deployment, perform auditing, or pull the cord to stop the deployment if needed. It acts as a break rather than a queue.
+
+# Which environment should be prioritized first when implementing OIDC trust policies in enterprise settings?
+
+Production should always be prioritized first as it is the most important environment. The OIDC trust policy should be bound to the production environment principle, meaning credentials will only be trusted if working in the production environment.
+
+# How does OIDC (Open ID Connect) enable secure communication between GitHub and cloud providers like AWS?
+
+OIDC creates a trust agreement between platforms without requiring credential storage. When a GitHub pipeline runs, it contacts AWS to check for a policy matching the repo and organization. If the policy matches, AWS provides a token. This eliminates the need to generate and store long-lived credentials manually.
+
+# What are the key security benefits of using OIDC for GitHub Actions deployments to AWS?
+
+1. Keys never sit in GitHub
+2. Tokens are short-lived (expire in about an hour)
+3. Trust policies follow least privilege principles at the principal level
+4. Leaked workflow files from another repo can't mint credentials
+5. Policies are scoped to specific repos and environments, preventing cross-boundary token usage.
+
+# When using CloudFront as a CDN in front of S3, what additional step is needed during deployment to ensure new files are served immediately?
+
+The deployment job needs to invalidate the cache on the CDN. This ensures that new files immediately start being served instead of cached versions, making it a proper deployment process rather than just uploading files to a bucket.
+
+# What is SHA pinning in GitHub Actions workflows and why is it important?
+
+SHA pinning means using a specific Git SHA hash instead of a version tag (like V4) when referencing actions. This prevents the action from automatically updating to newer versions, which is important because a publisher could re-point a version tag to malicious code overnight, and the workflow interface won't notify you of the change.
+
+# What does setting permissions to an empty object (empty brackets) accomplish in a GitHub Actions workflow?
+
+It implements a denial-by-default permissions model that overwrites all default permissions and wipes them out. This means the pipeline has no permissions unless explicitly granted, preventing accidental actions like unintended commits to the repository.
+
+```
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+```
+
+# How can concurrency settings in GitHub Actions workflows help save money?
+
+By configuring concurrency to cancel previous pipeline runs when new ones start, you avoid provisioning duplicate resources. For example, if a developer pushes two commits in succession, without concurrency controls you might provision double the virtual machines or resources, wasting money on outdated pipeline runs.
