@@ -12,6 +12,12 @@ outputs:
   artifact-path:
     description: Path to the build artifact to upload.
     value: ${{ steps.set-config.outputs.artifact-path }}
+  aws-s3-bucket-name:
+    description: Name of the S3 bucket to deploy the artifact to.
+    value: ${{ steps.set-config.outputs.aws-s3-bucket-name }}
+  aws-region:
+    description: AWS region to deploy the artifact to.
+    value: ${{ steps.set-config.outputs.aws-region }}
 
 runs:
   using: composite
