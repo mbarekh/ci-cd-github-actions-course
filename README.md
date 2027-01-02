@@ -444,3 +444,25 @@ Before any workflow runs, you establish the trust rules in AWS:
 
 7. **AWS issues temporary credentials:** Satisfied, AWS STS generates a short-lived set of credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`) and returns them to the GitHub Actions runner.
 8. **Deployment runs:** `aws-actions/configure-aws-credentials@v4` exports those temporary credentials into the runner's environment. Your next step (`aws s3 sync ...`) automatically uses them to deploy—and once they expire shortly afterward, they become completely useless.
+
+# What are the two required values needed to set up an OpenID Connect (OIDC) provider in AWS IAM?
+
+1. The provider URL (https://token.actions.githubusercontent.com)
+2. The audience value (sts.amazonaws.com).
+   These values are used to establish trust between GitHub and Amazon for authentication.
+
+# Why should IAM roles be created separately for each repository when using OIDC with GitHub Actions?
+
+Each repository should have its own IAM role to minimize attack surface. If multiple repositories share the same role, they all have the same access permissions. This means changing access for one repository would affect all others sharing that role, and a compromised repository could access resources intended for other repositories.
+
+# When creating a web identity role in AWS IAM for GitHub Actions OIDC, what scoping parameters can be specified to limit when credentials are provided?
+
+When creating a web identity role for GitHub Actions, you specify: 1) The identity provider (token.actions.githubusercontent.com), 2) The audience (sts.amazonaws.com), 3) GitHub organization or username, 4) Repository name, and optionally 5) Branch name. While repository and branch are marked as optional in the AWS interface, specifying them increases security by limiting credential access to specific repositories and branches rather than the entire organization.
+
+# What is the purpose of the trust policy in an AWS IAM role configured for OIDC?
+
+The trust policy defines the conditions under which a role can be assumed. For OIDC with GitHub Actions, it specifies that the role can only be assumed when the request comes from the GitHub Actions OIDC provider, matches the specified token audience (STS), and comes from the specified repository/organization/branch.
+
+# When configuring AWS credentials in GitHub Actions with OIDC, what parameter replaces the need for AWS access keys and secret keys?
+
+The 'role-to-assume' parameter is used instead of AWS access keys and secret keys. This parameter takes the ARN (Amazon Resource Name) of the IAM role that should be assumed, allowing temporary credentials to be generated through OIDC authentication.
