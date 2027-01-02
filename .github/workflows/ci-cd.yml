@@ -20,6 +20,8 @@ jobs:
   cd:
     needs: [config, ci]
     uses: ./.github/workflows/_deploy.yml
+    permissions:
+      id-token: write
     with:
       artifact-name: ${{ needs.config.outputs.artifact-name }}
       artifact-path: ${{ needs.config.outputs.artifact-path }}
