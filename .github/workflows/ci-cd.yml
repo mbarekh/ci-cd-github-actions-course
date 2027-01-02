@@ -18,23 +18,13 @@ jobs:
       artifact-path: ${{ needs.config.outputs.artifact-path }}
 
   cd:
-    environment: production
-    runs-on: ubuntu-latest
     needs: [config, ci]
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      artifact-name: ${{ needs.config.outputs.artifact-name }}
+      artifact-path: ${{ needs.config.outputs.artifact-path }}
+      aws-s3-bucket-name: ${{ needs.config.outputs.aws-s3-bucket-name }}
+      aws-region: ${{ needs.config.outputs.aws-region }}
+      aws-role-arn: ${{ needs.config.outputs.aws-role-arn }}
     
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.config.outputs.artifact-name }}
-          path: ${{ needs.config.outputs.artifact-path }}
-    
-      - name: Deploy to AWS
-        uses: ./.github/workflows/_deploy.yml
-        with:
-          artifact-path: ${{ needs.config.outputs.artifact-path }}
-          aws-s3-bucket-name: ${{ needs.config.outputs.aws-s3-bucket-name }}
-          aws-region: ${{ needs.config.outputs.aws-region }}
-          aws-role-arn: ${{ needs.config.outputs.aws-role-arn }}
-
       

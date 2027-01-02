@@ -3,6 +3,10 @@ name: Deploy to AWS
 on:
   workflow_call:
     inputs:
+      artifact-name:
+        description: Name of the build artifact to download and deploy.
+        required: true
+        type: string
       artifact-path:
         description: Path to the build artifact to upload.
         required: true
@@ -23,10 +27,17 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       id-token: write
 
     steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
+    
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
