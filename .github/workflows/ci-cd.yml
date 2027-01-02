@@ -28,9 +28,18 @@ jobs:
           name: ${{ needs.config.outputs.artifact-name }}
           path: ${{ needs.config.outputs.artifact-path }}
     
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ needs.config.outputs.aws-region }}
+      
       - name: Deploy to AWS
         uses: ./.github/workflows/_deploy.yml
         with:
           artifact-path: ${{ needs.config.outputs.artifact-path }}
           aws-s3-bucket-name: ${{ needs.config.outputs.aws-s3-bucket-name }}
           aws-region: ${{ needs.config.outputs.aws-region }}
+
+      

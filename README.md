@@ -385,3 +385,62 @@ jobs:
 # How can concurrency settings in GitHub Actions workflows help save money?
 
 By configuring concurrency to cancel previous pipeline runs when new ones start, you avoid provisioning duplicate resources. For example, if a developer pushes two commits in succession, without concurrency controls you might provision double the virtual machines or resources, wasting money on outdated pipeline runs.
+
+# How do you configure a GitHub Actions workflow to use environment-specific settings and protection rules?
+
+Add an "environment" key to the job definition in the workflow YAML file with the environment name as the value (e.g., environment: prod). The workflow will then inherit the environment-specific settings configured in GitHub's Settings > Environments section, such as required reviewers, wait timers, and deployment protection rules.
+
+# What are the two key pieces of information needed to establish an OIDC trust relationship between GitHub Actions and AWS?
+
+The identity provider URL (GitHub's token service URL) and the audience value 'STS.Amazon.AWS'. These are configured in AWS when setting up the OIDC identity provider to establish the trust relationship with GitHub Actions.
+
+# In AWS IAM, what three GitHub-specific conditions can be used to control when a token is granted for OIDC authentication?
+
+GitHub organization, GitHub repository, and the specific branch (e.g., main branch). These are configured as conditions in the IAM trust policy for the web identity. The token is only granted when all three conditions match the incoming authentication request from GitHub Actions.
+
+# What is the relationship between GitHub Environments and deployment protection rules?
+
+GitHub Environments allow you to configure deployment protection rules such as required reviewers (including specific reviewers), wait timers, and preventing self-review. When you add an environment to a workflow job, that job automatically inherits all the environment-specific settings and protection rules.
+
+# Step-by-step OIDC authentication flow
+
+`https://altf4.blog/blog/2024-03-03-using-iam-the-secure-way-in-github-actions/ `
+
+Here is the complete, step-by-step authentication flow from the moment your GitHub Actions job starts to the moment it deploys to AWS—using the example from the article (`my-cool-org/my-cool-site`, `main` branch, role `my-cool-site-gha-deploy`):
+
+---
+
+### Phase 1: One-time Setup (What you configure in AWS)
+
+Before any workflow runs, you establish the trust rules in AWS:
+
+1. **Register the Identity Provider:** You add `[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)` as an OIDC provider with the audience set to `sts.amazonaws.com` (and grab its thumbprint).
+2. **Create the IAM Role:** You create `my-cool-site-gha-deploy` with a **trust policy** that says: _"Allow whoever presents a valid token issued by token.actions.githubusercontent.com proving they are from my-cool-org/my-cool-site on branch main with audience sts.amazonaws.com to assume this role."_
+
+---
+
+### Phase 2: Runtime Auth (What happens on every `git push` to `main`)
+
+1. **Workflow starts with permission:** Your GitHub Actions job has `id-token: write` in its `permissions` block, which allows it to ask GitHub's OIDC server for a signed identity token.
+2. **Job requests a token from GitHub:** The [`aws-actions/configure-aws-credentials@v4`](https://github.com/aws-actions/configure-aws-credentials) action runs and asks GitHub's OIDC provider (`[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)`) for an ID token with `aud` set to `sts.amazonaws.com`.
+3. **GitHub mints and signs the JWT:** GitHub creates a JSON Web Token (JWT) containing claims about the running job—including:
+
+- `iss` (Issuer): `[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)`
+- `aud` (Audience): `sts.amazonaws.com`
+- `sub` (Subject): `repo:my-cool-org/my-cool-site:ref:refs/heads/main`
+  GitHub cryptographically signs this token with its private key and hands it to the job.
+
+4. **Job sends the token to AWS STS:** The action sends an `AssumeRoleWithWebIdentity` request to AWS Security Token Service (`sts.amazonaws.com`), passing two things:
+
+- The **Role ARN** (`arn:aws:iam::123456789012:role/my-cool-site-gha-deploy`)
+- The **signed GitHub JWT**
+
+5. **AWS verifies the signature:** AWS checks the `iss` URL (`[https://token.actions.githubusercontent.com](https://token.actions.githubusercontent.com)`), fetches GitHub's public signing keys, and verifies the token's signature to prove GitHub really issued it and nobody tampered with it.
+6. **AWS checks the Audience and Trust Policy:**
+
+- Does `aud` match `sts.amazonaws.com`? Yes.
+- Does `sub` match the role's trust policy (`my-cool-org/my-cool-site` on `main`)? Yes.
+  _(If the job ran from a different repo or a feature branch, AWS stops right here and denies access.)_
+
+7. **AWS issues temporary credentials:** Satisfied, AWS STS generates a short-lived set of credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`) and returns them to the GitHub Actions runner.
+8. **Deployment runs:** `aws-actions/configure-aws-credentials@v4` exports those temporary credentials into the runner's environment. Your next step (`aws s3 sync ...`) automatically uses them to deploy—and once they expire shortly afterward, they become completely useless.
