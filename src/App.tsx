@@ -5,7 +5,7 @@ import viteLogo from "./assets/vite.svg";
 import "./App.css";
 
 function App() {
-  const [count, setCount] = useState<number>(500);
+  const [count, setCount] = useState<number>(-1);
 
   return (
     <>
